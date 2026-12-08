@@ -21,6 +21,7 @@ const USER_STORAGE_KEY = "RK_CURRENT_USER";
 
 export function StoreProvider({ children }) {
   const [products, setProducts] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -105,7 +106,21 @@ export function StoreProvider({ children }) {
     toast.success("Logged out");
   }, []);
 
-  //   fetch all products
+  // Fetch full catalog for accurate category counts
+  const fetchAllProducts = useCallback(async () => {
+    try {
+      const response = await fetch(PRODUCTS_API_URL);
+      if (!response.ok) {
+        throw new Error(`HTTP Error: ${response.status}`);
+      }
+      const data = await response.json();
+      setAllProducts(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error("Failed to load full catalog counts", err);
+    }
+  }, []);
+
+  // Fetch all products (kept for compatibility / admin refresh)
   const fetchProducts = useCallback(async () => {
     setIsLoading(true);
     setError(null);
@@ -116,8 +131,10 @@ export function StoreProvider({ children }) {
         throw new Error(`HTTP Error: ${response.status}`);
       }
       const data = await response.json();
+      const list = Array.isArray(data) ? data : [];
 
-      setProducts(Array.isArray(data) ? data : []);
+      setAllProducts(list);
+      setProducts(list);
     } catch (err) {
       setError(err.message || "FAILED TO LOAD PRODUCTS");
       setProducts([]);
@@ -127,10 +144,10 @@ export function StoreProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    fetchProducts();
-  }, [fetchProducts]);
-  // fetch product based on id
+    fetchAllProducts();
+  }, [fetchAllProducts]);
 
+  // Fetch product based on id
   const fetchProductById = useCallback(async (productId) => {
     if (!productId) return null;
 
@@ -141,21 +158,7 @@ export function StoreProvider({ children }) {
     return response.json();
   }, []);
 
-  //fetch product by Category
-
-  const fetchProductsByCategory = useCallback(async (category) => {
-    const normalized = category?.trim();
-    const url =
-      !normalized || normalized.toUpperCase() === "ALL"
-        ? PRODUCTS_API_URL
-        : `${PRODUCTS_API_URL}?category=${encodeURIComponent(normalized)}`;
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
-    return response.json();
-  }, []);
-
-  // add to cart handler
-
+  // Cart state synced with localStorage
   const [cart, setCart] = useState(() => {
     try {
       const savedCart = window.localStorage.getItem(CART_STORAGE_KEY);
@@ -244,6 +247,7 @@ export function StoreProvider({ children }) {
 
     const created = await response.json();
     setProducts((prev) => [created, ...prev]);
+    setAllProducts((prev) => [created, ...prev]);
     toast.success(`${created.name} created succesfully`);
     return created;
   }, []);
@@ -265,6 +269,11 @@ export function StoreProvider({ children }) {
         String(item.id) === String(id) ? savedProduct : item,
       ),
     );
+    setAllProducts((prev) =>
+      prev.map((item) =>
+        String(item.id) === String(id) ? savedProduct : item,
+      ),
+    );
     toast.success(`${savedProduct.name} updated succesfully`);
     return savedProduct;
   }, []);
@@ -278,15 +287,16 @@ export function StoreProvider({ children }) {
     setProducts((prev) =>
       prev.filter((item) => String(item.id) !== String(id)),
     );
+    setAllProducts((prev) =>
+      prev.filter((item) => String(item.id) !== String(id)),
+    );
     toast.success("Product deleted");
   }, []);
 
-  // Search
+  // Search, category & pagination
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("ALL");
-
-  // pagination & search
 
   const ITEMS_PER_PAGE = 10;
   const [currentPage, setCurrentPage] = useState(1);
@@ -295,6 +305,7 @@ export function StoreProvider({ children }) {
   const fetchPaginatedProducts = useCallback(
     async ({ page = 1, search = "", category = "ALL" } = {}) => {
       setIsSearching(true);
+      setError(null);
       try {
         const params = new URLSearchParams({
           page: String(page),
@@ -305,13 +316,12 @@ export function StoreProvider({ children }) {
           params.set("search", search.trim());
         }
         if (category && category !== "ALL") {
-          params.set("category", category.toLocaleLowerCase());
+          params.set("category", category.toLowerCase());
         }
 
         const res = await fetch(`${PRODUCTS_API_URL}?${params.toString()}`);
 
         if (res.status === 404) {
-          setProducts([]);
           setHasNextPage(false);
           return [];
         }
@@ -319,16 +329,28 @@ export function StoreProvider({ children }) {
         if (!res.ok) throw new Error("Failed to fetch paginated products");
 
         const data = await res.json();
-        const list = Array.isArray(data) ? data : [];
-        setProducts(list);
-        setHasNextPage(list.length === ITEMS_PER_PAGE);
+        const rawList = Array.isArray(data) ? data : [];
+
+        // Client-side category guard in case MockAPI returns extra rows
+        const list =
+          category && category !== "ALL"
+            ? rawList.filter(
+                (item) =>
+                  item.category?.trim().toUpperCase() ===
+                  category.trim().toUpperCase(),
+              )
+            : rawList;
+
+        setHasNextPage(rawList.length === ITEMS_PER_PAGE);
         return list;
       } catch (err) {
         console.error("fetch paginated error", err);
+        setError(err.message || "FAILED TO LOAD PRODUCTS");
         setHasNextPage(false);
         return [];
       } finally {
         setIsSearching(false);
+        setIsLoading(false);
       }
     },
     [],
@@ -357,11 +379,12 @@ export function StoreProvider({ children }) {
     <StoreContext.Provider
       value={{
         products,
+        allProducts,
         isLoading,
         error,
         fetchProducts,
+        fetchAllProducts,
         fetchProductById,
-        fetchProductsByCategory,
         updateCartQuantity,
         removeFromCart,
         totalItem,
