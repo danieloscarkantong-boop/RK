@@ -15,7 +15,7 @@ export default function Hero() {
   // best seller hero right
   const LABELS = ["01", "02", "03"];
 
-  const { products, isLoading, fetchProductById } = useStore();
+  const { allProducts, isLoading, fetchProductById } = useStore();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [activeProduct, setActiveProduct] = useState(null);
   const [isFetchingProduct, setIsFetchingProduct] = useState(false);
@@ -23,15 +23,10 @@ export default function Hero() {
   const requestIdRef = useRef(0);
 
   const topThree = useMemo(() => {
-    return [...products]
-      .sort((a, b) => {
-        const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-        const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-        if (dateB !== dateA) return dateB - dateA;
-        return Number(b.id) - Number(a.id);
-      })
+    return [...allProducts]
+      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
       .slice(0, 3);
-  }, [products]);
+  }, [allProducts]);
 
   async function loadFreshProduct(product) {
     if (!product?.id || typeof fetchProductById !== "function") return;

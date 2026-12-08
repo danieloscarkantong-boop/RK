@@ -108,7 +108,7 @@ export default function Navbar() {
                           <img
                             src={item.image}
                             alt={item.name}
-                            className="h-24"
+                            className="h-24 aspect-square"
                           />
 
                           <div className="flex flex-col gap-4">
