@@ -93,13 +93,14 @@ function formToPayload(form, existingProduct = null) {
     image,
     desc: form.desc.trim(),
     specs,
-    createdAt: existingProduct?.createAt || new Date().toISOString(),
+    createdAt: existingProduct?.createdAt || new Date().toISOString(),
   };
 }
 
 export default function AdminDashboardPage() {
   const {
     products,
+    allProducts,
     isLoading,
     currentUser,
     logout,
@@ -109,30 +110,29 @@ export default function AdminDashboardPage() {
     searchQuery,
     setSearchQuery,
     isSearching,
+    currentPage,
+    setCurrentPage,
+    hasNextPage,
+    setSelectedCategory,
   } = useStore();
 
   const [editingProduct, setEditingProduct] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [isSaving, setIsSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
-
-  useEffect(() => {
-    return () => {
-      setSearchQuery("");
-    };
-  }, [setSearchQuery]);
-
   const [productToDelete, setProductToDelete] = useState(null);
 
-  const filteredProducts = products.filter((item) => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      item.name?.toLowerCase().includes(q) ||
-      item.sku?.toLowerCase().includes(q) ||
-      item.category?.toLowerCase().includes(q)
-    );
-  });
+  // Ensure admin starts on page 1 with all categories unfiltered, and cleans up on exit
+  useEffect(() => {
+    setSelectedCategory("ALL");
+    setCurrentPage(1);
+
+    return () => {
+      setSearchQuery("");
+      setSelectedCategory("ALL");
+      setCurrentPage(1);
+    };
+  }, [setSelectedCategory, setCurrentPage, setSearchQuery]);
 
   const resetForm = () => {
     setEditingProduct(null);
@@ -214,23 +214,6 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleDelete = async (product) => {
-    const confirmed = window.confirm(
-      `Delete "${product.name}" (${product.sku})? This removes it from MockAPI.`,
-    );
-    if (!confirmed) return;
-
-    setDeletingId(product.id);
-    try {
-      await deleteProduct(product.id);
-      if (String(editingProduct?.id) === String(product.id)) {
-        resetForm();
-      }
-    } finally {
-      setDeletingId(null);
-    }
-  };
-
   const confirmDeleteProduct = async () => {
     if (!productToDelete) return;
 
@@ -251,7 +234,7 @@ export default function AdminDashboardPage() {
   return (
     <div className="">
       <header className="border-b border-brand-accent bg-brand-700 px-4 py-4 sm:px-8">
-        <div className="mx-auto  flex max-w-6xl flex-wrap items-center justify-between gap-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <div className="text-brand-800">
             <p className="text-xs uppercase">ADMIN CONSOLE</p>
             <h1 className="text-xl font-bold uppercase sm:text-2xl">
@@ -265,7 +248,7 @@ export default function AdminDashboardPage() {
             <Link to="/">Storefront</Link>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button type="button" size="" className={`font-bold`}>
+                <Button type="button" size="" className="font-bold">
                   Logout
                 </Button>
               </AlertDialogTrigger>
@@ -279,7 +262,7 @@ export default function AdminDashboardPage() {
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter className="gap-2 sm:space-x-0">
-                  <AlertDialogCancel className="rounded-none border-brand-900 bg-transparent text-xs font-bold uppercase text-brand-900 hover:bg-brand-800 hover:text-brand-700 hover:border-none">
+                  <AlertDialogCancel className="rounded-none border-brand-900 bg-transparent text-xs font-bold uppercase text-brand-900 hover:border-none hover:bg-brand-800 hover:text-brand-700">
                     Cancel
                   </AlertDialogCancel>
                   <AlertDialogAction
@@ -297,8 +280,8 @@ export default function AdminDashboardPage() {
 
       <main className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-8 sm:px-8 lg:grid-cols-12">
         {/* Create / Edit Form */}
-        <section className="border border-brand-accent p-5 lg:col-span-5 bg-brand-700">
-          <div className="mb-4 flex items-center justify-between border-b border-brand-acacent pb-3">
+        <section className="border border-brand-accent bg-brand-700 p-5 lg:col-span-5">
+          <div className="mb-4 flex items-center justify-between border-b border-brand-accent pb-3">
             <h2 className="text-sm font-bold uppercase tracking-wider">
               {editingProduct
                 ? `Edit Product (#${editingProduct.id})`
@@ -496,27 +479,31 @@ export default function AdminDashboardPage() {
         <section className="lg:col-span-7">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-sm font-bold uppercase tracking-wider">
-              Products ({filteredProducts.length})
+              Products (
+              {searchQuery.trim() ? products.length : allProducts.length})
             </h2>
             <Input
               placeholder="Search SKU, name, category..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
               className="max-w-xs rounded-none border-brand-accent bg-transparent text-xs"
             />
           </div>
 
-          {isLoading ? (
+          {isLoading || isSearching ? (
             <p className="border border-brand-accent p-6 text-xs uppercase">
-              Loading catalog...
+              {isSearching ? "Searching products..." : "Loading catalog..."}
             </p>
-          ) : filteredProducts.length === 0 ? (
+          ) : products.length === 0 ? (
             <p className="border border-brand-accent p-6 text-xs uppercase">
               No matching products found.
             </p>
           ) : (
-            <div className=" flex flex-col gap-2 border-brand-accent">
-              {filteredProducts.map((product) => {
+            <div className="flex flex-col gap-2 border-brand-accent">
+              {products.map((product) => {
                 const thumb = Array.isArray(product.image)
                   ? product.image[0]
                   : product.image;
@@ -524,7 +511,7 @@ export default function AdminDashboardPage() {
                 return (
                   <div
                     key={product.id}
-                    className="flex flex-col border border-brand-accent justify-between gap-4 p-4 bg-brand-700 sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-4 border border-brand-accent bg-brand-700 p-4 sm:flex-row sm:items-center"
                   >
                     <div className="flex items-center gap-3.5">
                       {thumb && (
@@ -574,8 +561,40 @@ export default function AdminDashboardPage() {
               })}
             </div>
           )}
+
+          {/* Pagination Controls (hidden when total items < 11) */}
+          {!isSearching && (currentPage > 1 || hasNextPage) && (
+            <div className="mt-6 flex items-center justify-between border-t border-brand-900 pt-4 font-mono text-xs uppercase">
+              <span>Page {currentPage}</span>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={currentPage <= 1 || isSearching}
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.max(1, prev - 1))
+                  }
+                >
+                  Prev
+                </Button>
+
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={!hasNextPage || isSearching}
+                  onClick={() => setCurrentPage((prev) => prev + 1)}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
         </section>
       </main>
+
       <AlertDialog
         open={Boolean(productToDelete)}
         onOpenChange={(open) => {
@@ -597,7 +616,7 @@ export default function AdminDashboardPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2 sm:space-x-0">
-            <AlertDialogCancel className="rounded-none text-brand-800 border-brand-800 bg-transparent text-xs font-bold uppercase  hover:bg-brand-800">
+            <AlertDialogCancel className="rounded-none border-brand-800 bg-transparent text-xs font-bold uppercase text-brand-800 hover:bg-brand-800">
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction

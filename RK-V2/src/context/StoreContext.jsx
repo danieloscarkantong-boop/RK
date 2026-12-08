@@ -331,7 +331,6 @@ export function StoreProvider({ children }) {
         const data = await res.json();
         const rawList = Array.isArray(data) ? data : [];
 
-        // Client-side category guard in case MockAPI returns extra rows
         const list =
           category && category !== "ALL"
             ? rawList.filter(
@@ -341,7 +340,23 @@ export function StoreProvider({ children }) {
               )
             : rawList;
 
-        setHasNextPage(rawList.length === ITEMS_PER_PAGE);
+        const totalMatching = allProducts.filter((item) => {
+          const matchesCategory =
+            !category ||
+            category === "ALL" ||
+            item.category?.trim().toUpperCase() ===
+              category.trim().toUpperCase();
+
+          const matchesSearch =
+            !search.trim() ||
+            item.name?.toLowerCase().includes(search.trim().toLowerCase());
+
+          return matchesCategory && matchesSearch;
+        }).length;
+
+        setHasNextPage(
+          totalMatching >= 11 && page * ITEMS_PER_PAGE < totalMatching,
+        );
         return list;
       } catch (err) {
         console.error("fetch paginated error", err);
@@ -353,7 +368,7 @@ export function StoreProvider({ children }) {
         setIsLoading(false);
       }
     },
-    [],
+    [allProducts],
   );
 
   useEffect(() => {
