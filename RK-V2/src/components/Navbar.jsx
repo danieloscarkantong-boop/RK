@@ -15,9 +15,15 @@ import { useStore } from "@/context/StoreContext";
 import { Trash2 } from "lucide-react";
 import { amount } from "@/lib/utils";
 
-export default function Navbar() {
-  const links = ["KEYABOARDS", "SWITCHES", "KEYCAPS", "MODDING", "ACCESORIES"];
+const NAV_ITEMS = [
+  { label: "KEYBOARDS", to: "/#catalog", category: "KEYBOARD" },
+  { label: "SWITCHES", to: "/#catalog", category: "SWITCH" },
+  { label: "KEYCAPS", to: "/#catalog", category: "KEYCAPS" },
+  { label: "MODDING", to: "/#modding", category: null },
+  { label: "ACCESORIES", to: "/#catalog", category: "ACCESORIES" },
+];
 
+export default function Navbar() {
   const {
     cart,
     totalItem,
@@ -26,9 +32,18 @@ export default function Navbar() {
     removeFromCart,
     logout,
     currentUser,
+    setSelectedCategory,
+    setCurrentPage,
   } = useStore();
 
   const navigate = useNavigate();
+
+  const handleNavClick = (category) => {
+    if (category) {
+      setSelectedCategory(category);
+      setCurrentPage(1);
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -36,26 +51,30 @@ export default function Navbar() {
   };
 
   return (
-    <div className="sticky top-0 z-10 border-b border-brand-accent bg-brand-bg">
+    <header className="sticky top-0 z-10 border-b border-brand-accent bg-brand-bg">
       <div className="flex justify-between  p-4 items-center max-w-7xl m-auto">
-        <Link to="/">
+        <Link to="/" aria-label="Rumah Keyboard Home">
           <div className="flex gap-2 cursor-pointer group">
             <span className="bg-brand-800 text-brand-700 w-8 h-8 flex justify-center items-center font-bold group-hover:bg-brand-900">
               RK
             </span>
-            <h1 className="text-xl font-bold leading-4">
+            <span className="text-xl font-bold leading-4">
               RUMAH <br /> KEYBOARD
-            </h1>
+            </span>
           </div>
         </Link>
 
-        <nav className="hidden lg:block">
+        <nav aria-label="Primary navigation" className="hidden lg:block">
           <ul className="flex gap-4">
-            {links.map((link) => (
-              <li key={link} className="font-bold">
-                <a href="" className="hover:underline duration-300">
-                  {link}
-                </a>
+            {NAV_ITEMS.map((item) => (
+              <li key={item.label} className="font-bold">
+                <Link
+                  to={item.to}
+                  onClick={() => handleNavClick(item.category)}
+                  className="hover:underline duration-300"
+                >
+                  {item.label}
+                </Link>
               </li>
             ))}
           </ul>
@@ -81,7 +100,10 @@ export default function Navbar() {
             </Link>
           )}
           <Drawer direction="right">
-            <DrawerTrigger className="bg-brand-800 items-center gap-2 p-1 flex rounded-xs text-brand-700 hover:bg-brand-900 duration-200">
+            <DrawerTrigger
+              aria-label={`Keranjang belanja, ${totalItem} produk`}
+              className="bg-brand-800 items-center gap-2 p-1 flex rounded-xs text-brand-700 hover:bg-brand-900 duration-200"
+            >
               <ShoppingCart data-icon="inline-end" />
               <span className="text-xs bg-brand-900 w-4 h-4 flex justify-center items-center">
                 {totalItem}
@@ -175,15 +197,19 @@ export default function Navbar() {
         className="bg-brand-700 p-4 border-b lg:hidden border-brand-accent"
       >
         <ul className="flex text-center font-bold justify-evenly  ">
-          {links.map((link) => (
-            <li key={link} className="text-xs ">
-              <a href="" className="hover:underline duration-300">
-                {link}
-              </a>
+          {NAV_ITEMS.map((item) => (
+            <li key={item.label} className="text-xs ">
+              <Link
+                to={item.to}
+                onClick={() => handleNavClick(item.category)}
+                className="hover:underline duration-300"
+              >
+                {item.label}
+              </Link>
             </li>
           ))}
         </ul>
       </nav>
-    </div>
+    </header>
   );
 }

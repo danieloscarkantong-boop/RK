@@ -5,11 +5,18 @@ import { useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 
 export default function MainLayouts() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
+    if (hash) {
+      const target = document.querySelector(hash);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+    }
     window.scrollTo(0, 0);
-  }, [pathname]);
+  }, [pathname, hash]);
   return (
     <>
       <Navbar />

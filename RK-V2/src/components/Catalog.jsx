@@ -44,10 +44,14 @@ export default function Catalog() {
   }
 
   return (
-    <div className="px-4 py-12 max-w-7xl m-auto">
+    <section
+      id="catalog"
+      aria-labelledby="catalog-heading"
+      className="px-4 py-12 max-w-7xl m-auto"
+    >
       <div>
         <div className="md:flex justify-between">
-          <h2 className="text-3xl font-bold mb-4">
+          <h2 id="catalog-heading" className="text-3xl font-bold mb-4">
             <span className="text-brand-900">//</span>KATALOG UTAMA
           </h2>
           <div className="flex flex-col gap-4">
@@ -73,6 +77,7 @@ export default function Catalog() {
             <Field orientation="horizontal">
               <Input
                 type="search"
+                aria-label="Cari produk keyboard, switch, atau keycaps"
                 placeholder="Search..."
                 value={searchQuery}
                 onChange={(e) => {
@@ -121,49 +126,53 @@ export default function Catalog() {
         ) : (
           <div className="py-8 grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))]">
             {products.map((product) => (
-              <Card key={product.id} className="group">
-                <Link to={`/product/${product.id}`}>
-                  <img
-                    src={product.image?.[0]}
-                    alt={product.name}
-                    className="cursor-pointer aspect-4/3 object-cover w-full group-hover:scale-110 transition-transform"
-                  />
-                </Link>
-                <div className="flex flex-1 flex-col justify-between">
-                  <CardHeader>
-                    <div className="flex flex-wrap gap-1">
-                      {product.tags?.map((tag, index) => (
-                        <span
-                          key={index}
-                          className="bg-brand-bg border border-brand-accent text-xs px-1"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+              <article key={product.id} className="contents">
+                <Card className="group">
+                  <Link to={`/product/${product.id}`}>
+                    <img
+                      src={product.image?.[0]}
+                      alt={product.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="cursor-pointer aspect-4/3 object-cover w-full group-hover:scale-110 transition-transform"
+                    />
+                  </Link>
+                  <div className="flex flex-1 flex-col justify-between">
+                    <CardHeader>
+                      <div className="flex flex-wrap gap-1">
+                        {product.tags?.map((tag, index) => (
+                          <span
+                            key={index}
+                            className="bg-brand-bg border border-brand-accent text-xs px-1"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                      <Link to={`/product/${product.id}`}>
+                        <CardTitle className="text-lg font-bold group-hover:text-brand-900 line-clamp-2">
+                          {product.name}
+                        </CardTitle>
+                      </Link>
+                    </CardHeader>
+                    <div className="mt-auto px-4">
+                      <span className="font-bold">{amount(product.price)}</span>
                     </div>
-                    <Link to={`/product/${product.id}`}>
-                      <CardTitle className="text-lg font-bold group-hover:text-brand-900 line-clamp-2">
-                        {product.name}
-                      </CardTitle>
-                    </Link>
-                  </CardHeader>
-                  <div className="mt-auto px-4">
-                    <span className="font-bold">{amount(product.price)}</span>
                   </div>
-                </div>
-                <CardFooter className="mt-auto">
-                  <Button
-                    size="lg"
-                    className="w-full"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      addToCart(product, 1);
-                    }}
-                  >
-                    + CART
-                  </Button>
-                </CardFooter>
-              </Card>
+                  <CardFooter className="mt-auto">
+                    <Button
+                      size="lg"
+                      className="w-full"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        addToCart(product, 1);
+                      }}
+                    >
+                      + CART
+                    </Button>
+                  </CardFooter>
+                </Card>
+              </article>
             ))}
           </div>
         )}
@@ -196,6 +205,6 @@ export default function Catalog() {
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

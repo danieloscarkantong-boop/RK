@@ -1,6 +1,7 @@
 import { Button } from "./ui/button";
 import { MoveRight } from "lucide-react";
 import { useMemo, useState, useEffect, useRef } from "react";
+import { Link } from "react-router";
 import { useStore } from "@/context/StoreContext";
 import { amount } from "@/lib/utils";
 
@@ -74,25 +75,32 @@ export default function Hero() {
   if (!displayedProduct) return null;
 
   return (
-    <div className="px-4 items-center md:grid md:grid-cols-2 md:gap-4 my-4 max-w-7xl m-auto">
+    <section
+      aria-labelledby="hero-heading"
+      className="px-4 items-center md:grid md:grid-cols-2 md:gap-4 my-4 max-w-7xl m-auto"
+    >
       <div className="py-12">
         <div className="mb-8">
-          <h2 className="font-bold text-3xl ">
+          <h1 id="hero-heading" className="font-bold text-3xl ">
             PRECISION TACTILE <span className="text-brand-900">HARDWARE</span>.
-          </h2>
+          </h1>
           <p className="text-brand-600">
             Mechanical keyboard parts designed for aesthetics, build quality,
             and performance.
           </p>
         </div>
         <div className="mb-8 flex gap-4">
-          <Button size="lg" variant="secondary">
-            JELAJAHI KATALOG
-            <MoveRight />
-          </Button>
-          <Button size="lg" variant="outline">
-            KOLEKSI TERBARU
-          </Button>
+          <a href="#catalog">
+            <Button size="lg" variant="secondary">
+              JELAJAHI KATALOG
+              <MoveRight />
+            </Button>
+          </a>
+          <Link to={`/product/${displayedProduct.id}`}>
+            <Button size="lg" variant="outline">
+              KOLEKSI TERBARU
+            </Button>
+          </Link>
         </div>
         <div className="grid grid-cols-3 text-xs max-w-sm  bg-brand-700 border border-brand-accent">
           {features.map((feature, index) => {
@@ -120,21 +128,31 @@ export default function Hero() {
             <span className="font-bold">NEW ARRIVAL</span>
           </div>
           <div className="py-4 border-b border-t border-brand-accent">
-            <div className="">
+            <Link to={`/product/${displayedProduct.id}`} className="block">
               <img
-                src={displayedProduct.image[0]}
+                src={
+                  Array.isArray(displayedProduct.image)
+                    ? displayedProduct.image[0]
+                    : displayedProduct.image
+                }
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
                 className="min-w-62.5 aspect-4/2 w-full object-cover "
                 alt={displayedProduct.name}
               />
-            </div>
+            </Link>
           </div>
           <div className="flex flex-col flex-start gap-4 py-4">
             <div className="text-left">
-              <span className="font-bold inline-block text-xl mb-4 line-clamp-2">
+              <Link
+                to={`/product/${displayedProduct.id}`}
+                className="font-bold inline-block text-xl mb-4 line-clamp-2 hover:text-brand-900"
+              >
                 {displayedProduct.name}
-              </span>
+              </Link>
               <span className="text-xs inline-block text-left">
-                {displayedProduct.tags.join(" // ")}
+                {(displayedProduct.tags || []).join(" // ")}
               </span>
             </div>
             <div className="text-brand-900 font-bold">
@@ -155,6 +173,6 @@ export default function Hero() {
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

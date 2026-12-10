@@ -19,10 +19,17 @@ export default function Information() {
     },
   ];
   return (
-    <div className="bg-brand-800">
+    <section
+      id="modding"
+      aria-labelledby="acoustic-tuning-heading"
+      className="bg-brand-800"
+    >
       <div className="max-w-7xl m-auto lg:grid lg:grid-cols-2">
         <div className="flex flex-col  px-4 py-10 gap-10 pb-10">
-          <h2 className="text-brand-700 text-5xl font-bold">
+          <h2
+            id="acoustic-tuning-heading"
+            className="text-brand-700 text-5xl font-bold"
+          >
             <span className="text-brand-900">//</span>
             TUNING AKUSTIK. <br />
             <span className="text-brand-600">PRESISI DI SETIAP TEKANAN</span>
@@ -44,9 +51,11 @@ export default function Information() {
               </li>
             ))}
           </ul>
-          <Button variant="secondary" size="lg">
-            BELANJA PERLENGKAPAN MODDING
-          </Button>
+          <a href="#catalog">
+            <Button variant="secondary" size="lg">
+              BELANJA PERLENGKAPAN MODDING
+            </Button>
+          </a>
         </div>
         <div className="flex flex-col  px-4 py-10 border border-brand-600 justify-center bg-brand-300">
           <div className="flex items-center justify-between font-mono text-[11px] text-white/50 border-b border-white/15 pb-3">
@@ -60,6 +69,8 @@ export default function Information() {
               viewBox="0 0 400 280"
               className="w-full max-w-md h-auto"
               fill="none"
+              role="img"
+              aria-label="Diagram arsitektur gasket mount mechanical keyboard: PBT keycap, 5-pin switch, gasket plate, hot-swap PCB, dan CNC case"
               xmlns="http://www.w3.org/2000/svg"
             >
               {/* <!-- Grid reference lines --> */}
@@ -221,6 +232,6 @@ export default function Information() {
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

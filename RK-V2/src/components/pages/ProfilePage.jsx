@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { useStore } from "@/context/StoreContext";
 import { Button } from "@/components/ui/button";
+import Seo from "@/components/Seo";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,6 +19,12 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen  px-4 py-10 font-mono  sm:px-8">
+      <Seo
+        title="Account Profile — Rumah Keyboard"
+        description="Profil akun pelanggan Rumah Keyboard."
+        canonicalPath="/profile"
+        noIndex
+      />
       <div className="mx-auto max-w-xl border bg-brand-700 border-brand-accent p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-brand-accent pb-4">
           <div>

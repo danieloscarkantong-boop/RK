@@ -5,6 +5,7 @@ import { useStore } from "@/context/StoreContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import Seo from "@/components/Seo";
 import { amount } from "@/lib/utils";
 import {
   AlertDialog,
@@ -233,6 +234,12 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="">
+      <Seo
+        title="Admin Inventory — Rumah Keyboard"
+        description="Panel manajemen inventaris produk Rumah Keyboard."
+        canonicalPath="/admin"
+        noIndex
+      />
       <header className="border-b border-brand-accent bg-brand-700 px-4 py-4 sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <div className="text-brand-800">

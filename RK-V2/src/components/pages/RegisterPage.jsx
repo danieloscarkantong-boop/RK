@@ -4,6 +4,7 @@ import { useStore } from "@/context/StoreContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import Seo from "@/components/Seo";
 
 export default function RegisterPage() {
   const { register } = useStore();
@@ -34,6 +35,12 @@ export default function RegisterPage() {
 
   return (
     <section className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-12 font-mono">
+      <Seo
+        title="Create Account — Rumah Keyboard"
+        description="Daftar akun pelanggan Rumah Keyboard."
+        canonicalPath="/register"
+        noIndex
+      />
       <div className="border border-brand-900 bg-brand-700 p-6 sm:p-8">
         <div className="mb-6 border-b border-brand-900/20 pb-4">
           <p className="text-xs uppercase tracking-widest opacity-70">
