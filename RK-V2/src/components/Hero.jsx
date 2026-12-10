@@ -1,27 +1,21 @@
 import { Button } from "./ui/button";
 import { MoveRight } from "lucide-react";
-import { useMemo, useState, useEffect, useRef } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useStore } from "@/context/StoreContext";
 import { amount } from "@/lib/utils";
 
+const HERO_FEATURES = [
+  { title: "FORM FACTORE", description: "65% / 75% / TKL" },
+  { title: "PCB ARCHITECTURE", description: "HOT-SWAPPABLE" },
+  { title: "AUTHENTICITY", description: "100% ORIGINAL" },
+];
+
+const HERO_LABELS = ["01", "02", "03"];
+
 export default function Hero() {
-  // features left hero
-  const features = [
-    { title: "FORM FACTORE", description: "65% / 75% / TKL" },
-    { title: "PCB ARCHITECTURE", description: "HOT-SWAPPABLE" },
-    { title: "AUTHENTICITY", description: "100% ORIGINAL" },
-  ];
-
-  // best seller hero right
-  const LABELS = ["01", "02", "03"];
-
-  const { allProducts, isLoading, fetchProductById } = useStore();
+  const { allProducts, isLoading } = useStore();
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [activeProduct, setActiveProduct] = useState(null);
-  const [isFetchingProduct, setIsFetchingProduct] = useState(false);
-
-  const requestIdRef = useRef(0);
 
   const topThree = useMemo(() => {
     return [...allProducts]
@@ -29,49 +23,16 @@ export default function Hero() {
       .slice(0, 3);
   }, [allProducts]);
 
-  async function loadFreshProduct(product) {
-    if (!product?.id || typeof fetchProductById !== "function") return;
-    const currentRequestId = ++requestIdRef.current;
-    setIsFetchingProduct(true);
-
-    try {
-      const freshData = await fetchProductById(product.id);
-      if (currentRequestId === requestIdRef.current && freshData) {
-        setActiveProduct(freshData);
-      }
-    } catch (err) {
-      if (currentRequestId === requestIdRef.current)
-        console.error("Failed to fetch product:", err);
-    } finally {
-      if (currentRequestId === requestIdRef.current)
-        setIsFetchingProduct(false);
-    }
-  }
-
-  useEffect(() => {
-    const firstItem = topThree[0];
-    if (!firstItem?.id) return;
-
-    setActiveProduct(firstItem);
-    loadFreshProduct(firstItem);
-
-    return () => (requestIdRef.current += 1);
-  }, [topThree, fetchProductById]);
-
   function handleSelectProduct(index) {
-    const chosen = topThree[index];
-    if (!chosen) return;
-
+    if (!topThree[index]) return;
     setSelectedIndex(index);
-    setActiveProduct(chosen);
-    loadFreshProduct(chosen);
   }
 
   if (isLoading && topThree.length === 0) {
     return <p>LOADING...</p>;
   }
 
-  const displayedProduct = activeProduct ?? topThree[selectedIndex];
+  const displayedProduct = topThree[selectedIndex] ?? topThree[0];
   if (!displayedProduct) return null;
 
   return (
@@ -103,8 +64,8 @@ export default function Hero() {
           </Link>
         </div>
         <div className="grid grid-cols-3 text-xs max-w-sm  bg-brand-700 border border-brand-accent">
-          {features.map((feature, index) => {
-            const last = index === features.length - 1;
+          {HERO_FEATURES.map((feature, index) => {
+            const last = index === HERO_FEATURES.length - 1;
 
             return (
               <div key={index} className="p-2 even:border-l even:border-r">
@@ -160,7 +121,7 @@ export default function Hero() {
             </div>
           </div>
           <div className="grid grid-cols-3">
-            {LABELS.map((label, index) => (
+            {HERO_LABELS.map((label, index) => (
               <Button
                 key={index}
                 size="lg"

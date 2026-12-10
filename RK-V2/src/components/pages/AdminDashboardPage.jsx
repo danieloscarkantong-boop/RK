@@ -525,6 +525,8 @@ export default function AdminDashboardPage() {
                         <img
                           src={thumb}
                           alt={product.name}
+                          loading="lazy"
+                          decoding="async"
                           className="h-14 w-14 shrink-0 border border-brand-accent object-cover"
                         />
                       )}

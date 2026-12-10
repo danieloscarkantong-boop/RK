@@ -5,10 +5,12 @@ export function cn(...inputs) {
   return twMerge(clsx(inputs));
 }
 
+const idrFormatter = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  maximumFractionDigits: 0,
+});
+
 export function amount(price) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(price);
+  return idrFormatter.format(price);
 }

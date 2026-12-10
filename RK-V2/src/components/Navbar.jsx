@@ -130,6 +130,8 @@ export default function Navbar() {
                           <img
                             src={item.image}
                             alt={item.name}
+                            loading="lazy"
+                            decoding="async"
                             className="h-24 aspect-square object-cover"
                           />
 

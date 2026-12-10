@@ -1,39 +1,45 @@
-// import Navbar from "./components/Navbar";
-// import Hero from "./components/Hero";
-// import Catalog from "./components/Catalog";
-// import Information from "./components/Information";
-// import Footer from "./components/Footer";
-
-import MainLayouts from "./Layouts/MainLayouts";
-import HomePage from "./components/pages/HomePage";
-import ProductDetailPage from "./components/pages/ProductDetailPage";
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router";
+import MainLayouts from "./Layouts/MainLayouts";
 import ProtectedRoute from "./components/ProtectedRoute";
-import LoginPage from "./components/pages/LoginPage";
-import RegisterPage from "./components/pages/RegisterPage";
-import AdminDashboardPage from "./components/pages/AdminDashboardPage";
-import ProfilePage from "./components/pages/ProfilePage";
-// import OrdersPage from "./components/pages/OrdersPage";
+
+const HomePage = lazy(() => import("./components/pages/HomePage"));
+const ProductDetailPage = lazy(
+  () => import("./components/pages/ProductDetailPage"),
+);
+const LoginPage = lazy(() => import("./components/pages/LoginPage"));
+const RegisterPage = lazy(() => import("./components/pages/RegisterPage"));
+const AdminDashboardPage = lazy(
+  () => import("./components/pages/AdminDashboardPage"),
+);
+const ProfilePage = lazy(() => import("./components/pages/ProfilePage"));
+
+function PageFallback() {
+  return (
+    <div className="mx-auto flex min-h-[50vh] max-w-7xl items-center justify-center px-4 font-mono text-xs uppercase text-brand-600">
+      LOADING...
+    </div>
+  );
+}
 
 function App() {
   return (
-    <Routes>
-      <Route element={<MainLayouts />}>
-        <Route path="/" index element={<HomePage />} />
-        <Route path="/product/:id" element={<ProductDetailPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        {/* <Route element={<ProtectedRoute />}>
-          <Route path="/orders" element={<OrdersPage />} />
-        </Route> */}
-        <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-          <Route path="/admin" element={<AdminDashboardPage />} />
+    <Suspense fallback={<PageFallback />}>
+      <Routes>
+        <Route element={<MainLayouts />}>
+          <Route path="/" index element={<HomePage />} />
+          <Route path="/product/:id" element={<ProductDetailPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+            <Route path="/admin" element={<AdminDashboardPage />} />
+          </Route>
+          <Route element={<ProtectedRoute allowedRoles={["user"]} />}>
+            <Route path="/profile" element={<ProfilePage />} />
+          </Route>
         </Route>
-        <Route element={<ProtectedRoute allowedRoles={["user"]} />}>
-          <Route path="/profile" element={<ProfilePage />} />
-        </Route>
-      </Route>
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }
 

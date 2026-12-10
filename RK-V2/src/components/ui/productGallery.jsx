@@ -1,14 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export default function ProductGallery({
   images = [],
   productName = "Product",
 }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [images]);
+  const [selection, setSelection] = useState({ images, index: 0 });
+  const activeIndex = selection.images === images ? selection.index : 0;
 
   const safeImages = Array.isArray(images) ? images : [];
   const currentImage = safeImages[activeIndex] ?? safeImages[0] ?? "";
@@ -26,6 +23,8 @@ export default function ProductGallery({
         <img
           src={currentImage}
           alt={`${productName} - view ${activeIndex + 1}`}
+          decoding="async"
+          fetchPriority="high"
           className="h-full w-full object-cover"
         />
       </div>
@@ -38,7 +37,7 @@ export default function ProductGallery({
               <button
                 key={`${imgUrl}-${index}`}
                 type="button"
-                onClick={() => setActiveIndex(index)}
+                onClick={() => setSelection({ images, index })}
                 aria-label={`View image ${index + 1}`}
                 aria-pressed={isActive}
                 className={`aspect-square transition-opacity ${
@@ -50,6 +49,8 @@ export default function ProductGallery({
                 <img
                   src={imgUrl}
                   alt={`${productName} thumbnail ${index + 1}`}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               </button>

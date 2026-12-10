@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router";
 import { useStore } from "@/context/StoreContext";
 import { Button } from "@/components/ui/button";
@@ -16,41 +16,64 @@ import {
 
 export default function ProductDetailPage() {
   const { id } = useParams();
-  const { fetchProductById, addToCart } = useStore();
+  const { allProducts, fetchProductById, addToCart } = useStore();
 
-  const [product, setProduct] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [quantity, setQuantity] = useState(1);
-  const specEntries = Object.entries(product?.specs || {});
+  const cachedProduct = useMemo(
+    () => allProducts.find((item) => String(item.id) === String(id)) || null,
+    [allProducts, id],
+  );
+
+  const [fetchedState, setFetchedState] = useState({
+    id: null,
+    product: null,
+    error: null,
+  });
+  const [quantityState, setQuantityState] = useState({ id, value: 1 });
+
+  const quantity = quantityState.id === id ? quantityState.value : 1;
+  const setQuantity = (updater) => {
+    setQuantityState((prev) => {
+      const currentValue = prev.id === id ? prev.value : 1;
+      const nextValue =
+        typeof updater === "function" ? updater(currentValue) : updater;
+      return { id, value: nextValue };
+    });
+  };
 
   useEffect(() => {
-    let ignore = false;
-    setIsLoading(true);
-    setError(null);
+    if (cachedProduct || !id) return;
 
+    let ignore = false;
     fetchProductById(id)
       .then((data) => {
         if (!ignore) {
-          setProduct(data);
+          setFetchedState({ id, product: data, error: null });
         }
       })
       .catch((err) => {
         if (!ignore) {
-          setError(err.message || "FAILED TO LOAD PRODUCT");
-        }
-      })
-      .finally(() => {
-        if (!ignore) {
-          setIsLoading(false);
+          setFetchedState({
+            id,
+            product: null,
+            error: err.message || "FAILED TO LOAD PRODUCT",
+          });
         }
       });
-    return () => (ignore = true);
-  }, [id, fetchProductById]);
 
-  useEffect(() => {
-    setQuantity(1);
-  }, [id]);
+    return () => {
+      ignore = true;
+    };
+  }, [id, cachedProduct, fetchProductById]);
+
+  const product =
+    cachedProduct ?? (fetchedState.id === id ? fetchedState.product : null);
+  const error = cachedProduct
+    ? null
+    : fetchedState.id === id
+      ? fetchedState.error
+      : null;
+  const isLoading = !cachedProduct && fetchedState.id !== id;
+  const specEntries = Object.entries(product?.specs || {});
 
   const handleAddToCart = () => {
     if (!product) return;
