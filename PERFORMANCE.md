@@ -22,7 +22,8 @@
 
 ### Bukti Audit Awal
 
-- ![alt text](<Screenshot From 2026-12-17 10-25-42 (Edited).png>)
+- <img width="575" height="678" alt="Screenshot From 2026-12-17 10-11-24 (Edited)" src="https://github.com/user-attachments/assets/635060b6-fa3f-4471-b260-399a451ceba8" />
+
 
 ---
 
@@ -89,7 +90,8 @@ Dari panel **Layout shift culprits** di Lighthouse, ditemukan bahwa hampir selur
 
 ### Bukti Audit Akhir (`after-1` s.d. `after-3`)
 
-- ![alt text](image.png)
+- <img width="955" height="1032" alt="Screenshot From 2026-12-17 10-57-34" src="https://github.com/user-attachments/assets/32c43ecd-16c8-4087-91ec-4954e63d30fd" />
+
 
 ---
 
