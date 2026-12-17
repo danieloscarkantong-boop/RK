@@ -4,21 +4,27 @@ import { useMemo, useState, useEffect, useRef } from "react";
 import { useStore } from "@/context/StoreContext";
 import { amount } from "@/lib/utils";
 
+const FALLBACK_IMAGE =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400">
+      <rect width="800" height="400" fill="#ffffff"/>
+      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#1e1e1e" font-family="monospace" font-size="24">RUMAH KEYBOARD</text>
+    </svg>`,
+  );
+
 export default function Hero() {
-  // features left hero
   const features = [
-    { title: "FORM FACTORE", description: "65% / 75% / TKL" },
+    { title: "FORM FACTOR", description: "65% / 75% / TKL" },
     { title: "PCB ARCHITECTURE", description: "HOT-SWAPPABLE" },
     { title: "AUTHENTICITY", description: "100% ORIGINAL" },
   ];
 
-  // best seller hero right
   const LABELS = ["01", "02", "03"];
 
   const { allProducts, isLoading, fetchProductById } = useStore();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [activeProduct, setActiveProduct] = useState(null);
-  const [isFetchingProduct, setIsFetchingProduct] = useState(false);
 
   const requestIdRef = useRef(0);
 
@@ -31,7 +37,6 @@ export default function Hero() {
   async function loadFreshProduct(product) {
     if (!product?.id || typeof fetchProductById !== "function") return;
     const currentRequestId = ++requestIdRef.current;
-    setIsFetchingProduct(true);
 
     try {
       const freshData = await fetchProductById(product.id);
@@ -41,9 +46,6 @@ export default function Hero() {
     } catch (err) {
       if (currentRequestId === requestIdRef.current)
         console.error("Failed to fetch product:", err);
-    } finally {
-      if (currentRequestId === requestIdRef.current)
-        setIsFetchingProduct(false);
     }
   }
 
@@ -66,18 +68,14 @@ export default function Hero() {
     loadFreshProduct(chosen);
   }
 
-  if (isLoading && topThree.length === 0) {
-    return <p>LOADING...</p>;
-  }
-
   const displayedProduct = activeProduct ?? topThree[selectedIndex];
-  if (!displayedProduct) return null;
+  const heroImageSrc = displayedProduct?.image?.[0] || FALLBACK_IMAGE;
 
   return (
-    <div className="px-4 items-center md:grid md:grid-cols-2 md:gap-4 my-4 max-w-7xl m-auto">
+    <div className="px-4 items-center md:grid md:grid-cols-2 md:gap-4 my-4 max-w-7xl m-auto min-h-115">
       <div className="py-12">
         <div className="mb-8">
-          <h2 className="font-bold text-3xl ">
+          <h2 className="font-bold text-3xl">
             PRECISION TACTILE <span className="text-brand-900">HARDWARE</span>.
           </h2>
           <p className="text-brand-600">
@@ -94,7 +92,7 @@ export default function Hero() {
             KOLEKSI TERBARU
           </Button>
         </div>
-        <div className="grid grid-cols-3 text-xs max-w-sm  bg-brand-700 border border-brand-accent">
+        <div className="grid grid-cols-3 text-xs max-w-sm bg-brand-700 border border-brand-accent">
           {features.map((feature, index) => {
             const last = index === features.length - 1;
 
@@ -113,32 +111,43 @@ export default function Hero() {
           })}
         </div>
       </div>
-      <div className="py-12 bg-brand-700 border border-brand-accent">
-        <div className="px-4 ">
-          <div className="flex justify-between  pb-4">
-            <span>{displayedProduct.sku}</span>
+
+      <div className="py-12 bg-brand-700 border border-brand-accent min-h-105">
+        <div className="px-4">
+          <div className="pb-4">
             <span className="font-bold">NEW ARRIVAL</span>
           </div>
           <div className="py-4 border-b border-t border-brand-accent">
-            <div className="">
+            <div className="aspect-4/2 w-full bg-brand-bg overflow-hidden">
               <img
-                src={displayedProduct.image[0]}
-                className="min-w-62.5 aspect-4/2 w-full object-cover "
-                alt={displayedProduct.name}
+                src={heroImageSrc}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = FALLBACK_IMAGE;
+                }}
+                className="aspect-4/2 w-full object-cover"
+                alt={displayedProduct?.name || "Featured mechanical keyboard"}
               />
             </div>
           </div>
-          <div className="flex flex-col flex-start gap-4 py-4">
+          <div className="flex flex-col flex-start gap-4 py-4 min-h-30">
             <div className="text-left">
               <span className="font-bold inline-block text-xl mb-4 line-clamp-2">
-                {displayedProduct.name}
+                {displayedProduct?.name ||
+                  (isLoading ? "Memuat produk unggulan..." : "Produk Unggulan")}
               </span>
               <span className="text-xs inline-block text-left">
-                {displayedProduct.tags.join(" // ")}
+                {displayedProduct?.tags?.length
+                  ? displayedProduct.tags.join(" // ")
+                  : ""}
               </span>
             </div>
             <div className="text-brand-900 font-bold">
-              <span className="">{amount(displayedProduct.price)}</span>
+              <span>
+                {displayedProduct?.price != null
+                  ? amount(displayedProduct.price)
+                  : ""}
+              </span>
             </div>
           </div>
           <div className="grid grid-cols-3">
