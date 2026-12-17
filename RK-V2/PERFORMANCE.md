@@ -22,7 +22,7 @@
 
 ### Bukti Audit Awal
 
-- ![alt text](<Screenshot From 2026-12-17 10-11-24 (Edited).png>)
+- ![alt text](<Screenshot From 2026-12-17 10-25-42 (Edited).png>)
 
 ---
 
@@ -77,11 +77,9 @@ Dari panel **Layout shift culprits** di Lighthouse, ditemukan bahwa hampir selur
 
 | Metrik  | `before-1` | `before-2` | `before-3` | Median Awal | `after-1` | `after-2` | `after-3` | Median Akhir | Selisih |
 | :------ | :--------: | :--------: | :--------: | :---------: | :-------: | :-------: | :-------: | :----------: | :-----: |
-| **LCP** |  `0.5 s`   |  `0.5 s`   |  `[isi]`   |   `0.5 s`   |  `[isi]`  |  `[isi]`  |  `[isi]`  |   `[isi]`    | `[isi]` |
-| **CLS** |  `0.870`   |  `0.870`   |  `[isi]`   |   `0.870`   |  `[isi]`  |  `[isi]`  |  `[isi]`  |   `[isi]`    | `[isi]` |
-| **TBT** |   `0 ms`   |   `0 ms`   |  `[isi]`   |   `0 ms`    |  `[isi]`  |  `[isi]`  |  `[isi]`  |   `[isi]`    | `[isi]` |
-
-_(Catatan: Lengkapi nilai `run 3` awal serta rincian `LCP`/`CLS`/`TBT` pada `after-1` s.d. `after-3` sesuai hasil detail Lighthouse masing-masing.)_
+| **LCP** |  `0.5 s`   |  `0.5 s`   |  `0.5 s`   |   `0.5 s`   |  `0.8 s`  |  `0.8 s`  |  `0.8 s`  |   `0.8 s`    | `0.3 s` |
+| **CLS** |  `0.870`   |  `0.870`   |  `0.870`   |   `0.870`   |  `0.02`   |  `0.02`   |  `0.02`   |    `0.02`    | `0.868` |
+| **TBT** |   `0 ms`   |   `0 ms`   |   `0 ms`   |   `0 ms`    |  `0 ms`   |  `0 ms`   |  `0 ms`   |    `0 ms`    | `0 ms`  |
 
 ### Ringkasan Skor Lighthouse (Live Deployment)
 
@@ -89,9 +87,9 @@ _(Catatan: Lengkapi nilai `run 3` awal serta rincian `LCP`/`CLS`/`TBT` pada `aft
 - **After (Desktop):** Performance **`99`**, Accessibility **`91`**, Best Practices **`100`**, SEO **`92`**
 - **After (Mobile):** Performance **`100`**, Accessibility **`91`**, Best Practices **`100`**, SEO **`92`**
 
-### Bukti Audit Akhir
+### Bukti Audit Akhir (`after-1` s.d. `after-3`)
 
-- ![alt text](<Screenshot From 2026-12-17 10-57-34.png>)
+- ![alt text](image.png)
 
 ---
 
